@@ -1,0 +1,143 @@
+### Gappy API - Activities Endpoints
+### Use with VS Code REST Client extension
+### Instructions:
+### 1. Install "REST Client" extension in VS Code
+### 2. Replace variables below with your actual values
+### 3. Click "Send Request" above any ### line
+
+# ============================================
+# Variables
+# ============================================
+@baseUrl = https://sandbox-api.gappy.example.com
+@apiKey = gsk_sandbox_your_actual_key_here
+
+# ============================================
+# Get Activities - Basic
+# ============================================
+### Fetch a list of activities (basic query)
+GET {{baseUrl}}/v1/activities?limit=5
+Authorization: Bearer {{apiKey}}
+Accept: application/json
+
+###
+
+# ============================================
+# Get Activities - By Area
+# ============================================
+### Fetch activities in Shibuya area
+GET {{baseUrl}}/v1/activities?area=Shibuya&limit=10
+Authorization: Bearer {{apiKey}}
+Accept: application/json
+
+###
+
+# ============================================
+# Get Activities - With Category Filter
+# ============================================
+### Fetch culture activities in Shibuya
+GET {{baseUrl}}/v1/activities?area=Shibuya&category=culture&limit=10
+Authorization: Bearer {{apiKey}}
+Accept: application/json
+
+###
+
+# ============================================
+# Get Activities - With Duration Filter
+# ============================================
+### Fetch activities between 60-120 minutes
+GET {{baseUrl}}/v1/activities?minDuration=60&maxDuration=120&limit=10
+Authorization: Bearer {{apiKey}}
+Accept: application/json
+
+###
+
+# ============================================
+# Get Activities - With Price Filter
+# ============================================
+### Fetch activities under 5000 JPY
+GET {{baseUrl}}/v1/activities?maxPrice=5000&limit=10
+Authorization: Bearer {{apiKey}}
+Accept: application/json
+
+###
+
+# ============================================
+# Get Activities - Combined Filters
+# ============================================
+### Fetch culture activities in Shibuya, 60-120 min, under 5000 JPY
+GET {{baseUrl}}/v1/activities?area=Shibuya&category=culture&minDuration=60&maxDuration=120&maxPrice=5000&limit=10
+Authorization: Bearer {{apiKey}}
+Accept: application/json
+
+###
+
+# ============================================
+# Get Activities - With Pagination
+# ============================================
+### Fetch activities with offset (page 2)
+GET {{baseUrl}}/v1/activities?limit=10&offset=10
+Authorization: Bearer {{apiKey}}
+Accept: application/json
+
+###
+
+# ============================================
+# Get Activities - Shinjuku Area
+# ============================================
+### Fetch activities in Shinjuku area
+GET {{baseUrl}}/v1/activities?area=Shinjuku&limit=10
+Authorization: Bearer {{apiKey}}
+Accept: application/json
+
+###
+
+# ============================================
+# Get Activities - Food Category
+# ============================================
+### Fetch food-related activities
+GET {{baseUrl}}/v1/activities?category=food&limit=10
+Authorization: Bearer {{apiKey}}
+Accept: application/json
+
+###
+
+# ============================================
+# Get Single Activity
+# ============================================
+### Fetch details for a specific activity
+### Replace act_sb_123456 with an actual activity ID from previous queries
+GET {{baseUrl}}/v1/activities/act_sb_123456
+Authorization: Bearer {{apiKey}}
+Accept: application/json
+
+###
+
+# ============================================
+# Notes
+# ============================================
+# Available query parameters:
+# - area: string (e.g., Shibuya, Shinjuku, Harajuku, Asakusa)
+# - category: string (e.g., food, culture, shopping, nightlife)
+# - limit: integer (max results, default: 10, max: 100)
+# - offset: integer (pagination offset)
+# - minDuration: integer (minimum duration in minutes)
+# - maxDuration: integer (maximum duration in minutes)
+# - minPrice: integer (minimum price in JPY)
+# - maxPrice: integer (maximum price in JPY)
+
+# Common areas in Tokyo:
+# - Shibuya
+# - Shinjuku
+# - Harajuku
+# - Asakusa
+# - Roppongi
+# - Ginza
+# - Akihabara
+
+# Activity categories:
+# - food
+# - culture
+# - shopping
+# - nightlife
+# - outdoor
+# - entertainment

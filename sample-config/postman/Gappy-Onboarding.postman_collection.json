@@ -1,0 +1,301 @@
+{
+  "info": {
+    "name": "Gappy Partner Onboarding",
+    "_postman_id": "gappy-onboarding-001",
+    "description": "Gappy API collection for partner onboarding. Includes examples for activities, bookings, and common operations.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{apiKey}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "Activities",
+      "item": [
+        {
+          "name": "List Activities (Basic)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/activities?limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "activities"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Fetch a basic list of activities"
+          }
+        },
+        {
+          "name": "List Activities by Area",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/activities?area=Shibuya&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "activities"],
+              "query": [
+                {
+                  "key": "area",
+                  "value": "Shibuya"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Fetch activities in a specific area (Shibuya)"
+          }
+        },
+        {
+          "name": "List Activities with Filters",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/activities?area=Shibuya&category=culture&minDuration=60&maxDuration=120&maxPrice=5000&limit=10",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "activities"],
+              "query": [
+                {
+                  "key": "area",
+                  "value": "Shibuya"
+                },
+                {
+                  "key": "category",
+                  "value": "culture"
+                },
+                {
+                  "key": "minDuration",
+                  "value": "60"
+                },
+                {
+                  "key": "maxDuration",
+                  "value": "120"
+                },
+                {
+                  "key": "maxPrice",
+                  "value": "5000"
+                },
+                {
+                  "key": "limit",
+                  "value": "10"
+                }
+              ]
+            },
+            "description": "Fetch activities with multiple filters applied"
+          }
+        },
+        {
+          "name": "Get Single Activity",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/activities/act_sb_123456",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "activities", "act_sb_123456"]
+            },
+            "description": "Fetch details for a specific activity. Replace act_sb_123456 with an actual activity ID."
+          }
+        }
+      ],
+      "description": "Endpoints for fetching activity information"
+    },
+    {
+      "name": "Bookings",
+      "item": [
+        {
+          "name": "Create Booking (Minimal)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activityId\": \"act_sb_123456\",\n  \"guestName\": \"Jane Doe\",\n  \"guestEmail\": \"jane.doe@example.com\",\n  \"partySize\": 2,\n  \"startTime\": \"2026-03-15T10:00:00+09:00\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/bookings",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "bookings"]
+            },
+            "description": "Create a booking with only required fields"
+          }
+        },
+        {
+          "name": "Create Booking (Complete)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"activityId\": \"act_sb_123456\",\n  \"guestName\": \"Jane Doe\",\n  \"guestEmail\": \"jane.doe@example.com\",\n  \"guestPhone\": \"+81-90-1234-5678\",\n  \"partySize\": 2,\n  \"startTime\": \"2026-03-15T10:00:00+09:00\",\n  \"language\": \"en\",\n  \"notes\": \"We have luggage with us. Is storage available?\",\n  \"specialRequirements\": [\n    \"wheelchair_accessible\"\n  ],\n  \"referenceId\": \"partner-booking-12345\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/bookings",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "bookings"]
+            },
+            "description": "Create a booking with all available fields"
+          }
+        },
+        {
+          "name": "Get Booking Details",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/bookings/{{bookingId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "bookings", "{{bookingId}}"]
+            },
+            "description": "Fetch details for a specific booking. Set bookingId variable or replace in URL."
+          }
+        },
+        {
+          "name": "List Bookings",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/v1/bookings?limit=20",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "bookings"],
+              "query": [
+                {
+                  "key": "limit",
+                  "value": "20"
+                }
+              ]
+            },
+            "description": "Fetch all bookings for your account"
+          }
+        },
+        {
+          "name": "Cancel Booking",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"reason\": \"Customer requested cancellation due to schedule change\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/v1/bookings/{{bookingId}}/cancel",
+              "host": ["{{baseUrl}}"],
+              "path": ["v1", "bookings", "{{bookingId}}", "cancel"]
+            },
+            "description": "Cancel a specific booking"
+          }
+        }
+      ],
+      "description": "Endpoints for managing bookings"
+    },
+    {
+      "name": "Health Check",
+      "request": {
+        "method": "GET",
+        "header": [
+          {
+            "key": "Accept",
+            "value": "application/json"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/health",
+          "host": ["{{baseUrl}}"],
+          "path": ["health"]
+        },
+        "description": "Check API health status"
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "https://sandbox-api.gappy.example.com",
+      "type": "string"
+    },
+    {
+      "key": "apiKey",
+      "value": "gsk_sandbox_your_actual_key_here",
+      "type": "string"
+    },
+    {
+      "key": "bookingId",
+      "value": "bk_sb_abc123",
+      "type": "string"
+    }
+  ]
+}

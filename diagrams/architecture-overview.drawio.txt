@@ -1,0 +1,354 @@
+# Architecture Overview Diagram
+
+This document describes the high-level architecture for Gappy partner integration.
+
+## Overview
+
+The architecture follows a standard three-tier pattern with clear separation between:
+- Partner Frontend (user-facing layer)
+- Partner Backend (business logic and integration layer)
+- Gappy API (external service layer)
+
+## Components
+
+### 1. Partner System
+
+#### Frontend (Web/Mobile)
+- **Purpose**: User interface for travelers
+- **Technologies**: Any framework (React, Vue, Angular, native mobile, etc.)
+- **Responsibilities**:
+  - Display activities to end users
+  - Collect booking information
+  - Show booking confirmations
+  - Display booking history
+- **Security**: NEVER calls Gappy API directly (API keys must not be exposed)
+
+#### Backend Application
+- **Purpose**: Server-side business logic and API integration
+- **Technologies**: Any backend stack (Node.js, Python, PHP, Ruby, Java, etc.)
+- **Responsibilities**:
+  - Authenticate with Gappy using API key
+  - Make server-to-server API calls to Gappy
+  - Store bookings in partner database
+  - Receive and process webhook events from Gappy
+  - Serve API endpoints to frontend
+- **Security**: API keys stored securely, never exposed to frontend
+
+#### Database
+- **Purpose**: Store partner data
+- **Contains**:
+  - User/customer data
+  - Booking records
+  - Activity cache (optional)
+  - Webhook event log
+  - Transaction history
+
+### 2. Gappy Platform
+
+#### API Layer
+- **Base URLs**:
+  - Sandbox: https://sandbox-api.gappy.example.com
+  - Production: https://api.gappy.example.com
+- **Authentication**: Bearer token (API key)
+- **Key Endpoints**:
+  - `GET /v1/activities` - List activities
+  - `GET /v1/activities/{id}` - Get single activity
+  - `POST /v1/bookings` - Create booking
+  - `GET /v1/bookings` - List bookings
+  - `GET /v1/bookings/{id}` - Get booking details
+  - `POST /v1/bookings/{id}/cancel` - Cancel booking
+
+#### Webhook Dispatcher
+- **Purpose**: Send real-time event notifications to partners
+- **Event Types**:
+  - booking.created
+  - booking.confirmed
+  - booking.cancelled
+  - booking.updated
+  - booking.completed
+  - booking.expired
+- **Delivery**: HTTP POST to partner webhook URL
+- **Security**: HMAC-SHA256 signature verification
+
+#### Services
+- Activity Catalog Service
+- Booking Management Service
+- Notification Service
+- Partner Management Service
+
+## Data Flow
+
+### Activity Discovery Flow
+
+```
+User → Frontend → Backend → Gappy API
+                              ↓
+                        Activity Catalog
+                              ↓
+                    Return activity list
+                              ↓
+        Backend ← Gappy API
+          ↓
+    Cache (optional)
+          ↓
+      Frontend
+          ↓
+     Display to User
+```
+
+### Booking Creation Flow
+
+```
+User fills form → Frontend → Backend → Validate & Sanitize
+                                          ↓
+                                    POST /v1/bookings
+                                          ↓
+                                     Gappy API
+                                          ↓
+                                  Booking Service
+                                          ↓
+                                  Create booking
+                                          ↓
+                                  Return booking
+                                          ↓
+                              Backend ← Gappy API
+                                  ↓
+                          Store in database
+                                  ↓
+                          Send confirmation
+                                  ↓
+                              Frontend
+                                  ↓
+                          Show confirmation
+```
+
+### Webhook Event Flow
+
+```
+Gappy System → Event occurs (e.g., booking confirmed)
+                      ↓
+              Webhook Dispatcher
+                      ↓
+           Generate HMAC signature
+                      ↓
+    POST to Partner Webhook URL
+                      ↓
+              Partner Backend
+                      ↓
+         Verify signature & timestamp
+                      ↓
+           Return 200 OK immediately
+                      ↓
+      Process event asynchronously
+                      ↓
+          Update database
+                      ↓
+      Notify user (email/push)
+```
+
+## Network Communication
+
+### Partner Frontend ↔ Partner Backend
+- **Protocol**: HTTPS
+- **Authentication**: Session/JWT/OAuth (partner's choice)
+- **Data Format**: JSON (typically)
+
+### Partner Backend ↔ Gappy API
+- **Protocol**: HTTPS only
+- **Authentication**: Bearer token (API key in Authorization header)
+- **Data Format**: JSON
+- **Timeout**: 30 seconds recommended
+- **Retry**: Exponential backoff for 5xx errors
+
+### Gappy Webhook → Partner Backend
+- **Protocol**: HTTPS (required for production)
+- **Authentication**: HMAC-SHA256 signature
+- **Data Format**: JSON
+- **Timeout**: 5 seconds (partner must respond within)
+- **Retry**: Gappy retries failed webhooks with exponential backoff
+
+## Security Layers
+
+### API Security
+1. **Transport Security**: All communication over HTTPS (TLS 1.2+)
+2. **Authentication**: API key-based authentication
+3. **Authorization**: API key tied to partner account
+4. **Rate Limiting**:
+   - Sandbox: 100 requests/minute
+   - Production: 60 requests/minute
+
+### Webhook Security
+1. **Signature Verification**: HMAC-SHA256 signature on all webhooks
+2. **Timestamp Validation**: Reject webhooks older than 5 minutes
+3. **HTTPS Only**: Production webhooks require HTTPS endpoints
+
+### Data Security
+1. **Encryption in Transit**: HTTPS for all communication
+2. **Encryption at Rest**: Partner responsible for their database
+3. **PII Protection**: Minimal PII exposure, partners must comply with regulations
+
+## Deployment Environments
+
+### Sandbox
+- **Purpose**: Testing and development
+- **API URL**: https://sandbox-api.gappy.example.com
+- **API Key Prefix**: gsk_sandbox_
+- **Data**: Test data only
+- **Rate Limits**: More lenient
+- **SLA**: Best effort
+
+### Production
+- **Purpose**: Live customer bookings
+- **API URL**: https://api.gappy.example.com
+- **API Key Prefix**: gpk_production_
+- **Data**: Real customer data
+- **Rate Limits**: Standard production limits
+- **SLA**: 99.9% uptime
+
+## Scaling Considerations
+
+### Partner Side
+- **Horizontal Scaling**: Add more backend instances behind load balancer
+- **Database Scaling**: Read replicas for queries, primary for writes
+- **Caching**: Redis/Memcached for activity listings
+- **CDN**: For static assets and images
+
+### Gappy Side
+- **Global Infrastructure**: Multi-region deployment
+- **Auto-scaling**: Handles traffic spikes automatically
+- **Database**: Distributed database with automatic failover
+- **CDN**: Cloudflare/Akamai for global distribution
+
+## Monitoring Points
+
+### Partner Should Monitor
+1. **API Success Rate**: % of successful Gappy API calls
+2. **API Response Time**: Latency of Gappy API calls
+3. **Booking Success Rate**: % of successful bookings
+4. **Webhook Delivery**: Are webhooks being received?
+5. **Error Rates**: Track 4xx and 5xx responses
+
+### Key Metrics
+- API call volume per minute
+- Average response time
+- Error rate by endpoint
+- Booking conversion rate
+- Webhook processing time
+
+## Disaster Recovery
+
+### Partner Responsibilities
+- **Database Backups**: Regular automated backups
+- **API Key Rotation**: Rotate keys every 90 days
+- **Fallback Strategy**: Cached data for read operations
+- **Circuit Breaker**: Prevent cascade failures
+
+### Gappy Responsibilities
+- **High Availability**: 99.9% uptime SLA
+- **Geographic Redundancy**: Multi-region deployment
+- **Automatic Failover**: Transparent to partners
+- **Data Backups**: Regular backups with point-in-time recovery
+
+## Integration Patterns
+
+### Pattern 1: Direct Integration (Recommended)
+- Partner backend calls Gappy API directly
+- Simple, straightforward
+- Full control over user experience
+
+### Pattern 2: Caching Layer
+- Partner caches activity data locally
+- Reduces API calls
+- Faster response times
+- Requires cache invalidation strategy
+
+### Pattern 3: Queue-Based Integration
+- Bookings queued for reliability
+- Async processing
+- Better fault tolerance
+- More complex to implement
+
+### Pattern 4: Event-Driven (Advanced)
+- Webhook-centric architecture
+- Real-time updates
+- Fully async
+- Requires robust webhook handling
+
+## ASCII Diagram
+
+```
+┌─────────────────────────────────────────────────────────────┐
+│                      PARTNER SYSTEM                          │
+│                                                              │
+│  ┌──────────────────┐         ┌──────────────────────────┐ │
+│  │                  │         │                          │ │
+│  │    Frontend      │◄───────►│   Backend Application    │ │
+│  │  (Web/Mobile)    │         │   - Authentication       │ │
+│  │                  │  HTTPS  │   - Business Logic       │ │
+│  │  - Display UI    │  JSON   │   - API Integration      │ │
+│  │  - User Input    │         │   - Webhook Handler      │ │
+│  │                  │         │                          │ │
+│  └──────────────────┘         └───────────┬──────────────┘ │
+│                                            │                 │
+│                                            │                 │
+│                                  ┌─────────▼────────┐       │
+│                                  │                  │       │
+│                                  │    Database      │       │
+│                                  │   - Bookings     │       │
+│                                  │   - Users        │       │
+│                                  │   - Cache        │       │
+│                                  │                  │       │
+│                                  └──────────────────┘       │
+│                                                              │
+└──────────────────────────────┬───────────────────────────────┘
+                               │
+                               │ HTTPS / REST API
+                               │ Bearer Token Auth
+                               │ JSON
+                               │
+                    ┌──────────▼──────────┐
+                    │                     │
+                    │   GAPPY API LAYER   │
+                    │                     │
+                    │  Endpoints:         │
+                    │  /v1/activities     │
+                    │  /v1/bookings       │
+                    │                     │
+                    └──────────┬──────────┘
+                               │
+              ┌────────────────┼────────────────┐
+              │                │                │
+    ┌─────────▼────────┐  ┌───▼──────────┐  ┌─▼──────────────┐
+    │                  │  │              │  │                │
+    │ Activity Catalog │  │   Booking    │  │   Webhook      │
+    │    Service       │  │   Service    │  │  Dispatcher    │
+    │                  │  │              │  │                │
+    └──────────────────┘  └──────────────┘  └────────┬───────┘
+                                                      │
+                                                      │ HTTPS POST
+                                                      │ HMAC Signed
+                                                      │
+                                            ┌─────────▼────────┐
+                                            │                  │
+                                            │  Partner Webhook │
+                                            │    Endpoint      │
+                                            │                  │
+                                            └──────────────────┘
+```
+
+## Notes
+
+1. This is a reference architecture - partners can adapt based on their needs
+2. All communication must use HTTPS in production
+3. API keys must be stored securely and never exposed to frontend
+4. Webhooks are optional but highly recommended for production
+5. Caching can significantly improve performance and reduce API calls
+6. Implement proper error handling and retry logic
+7. Monitor API performance and error rates
+8. Follow security best practices for handling PII
+
+## References
+
+- Full integration guide: `/docs/00-overview.md`
+- API documentation: Contact Gappy for detailed API specs
+- Security best practices: `/docs/07-next-steps-and-best-practices.md`

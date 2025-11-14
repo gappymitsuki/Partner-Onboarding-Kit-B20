@@ -1,0 +1,230 @@
+# ============================================
+# Gappy API Configuration
+# ============================================
+
+# Current environment: sandbox or production
+# Change this when moving to production
+env: sandbox
+
+# Gappy API settings
+gappy:
+  # Base URL for API calls
+  # Sandbox: https://sandbox-api.gappy.example.com
+  # Production: https://api.gappy.example.com
+  baseUrl: "https://sandbox-api.gappy.example.com"
+
+  # API key - RECOMMENDED: Use environment variable instead of hardcoding
+  # Reference an environment variable using ${VAR_NAME} syntax
+  apiKeyEnvVar: "GAPPY_API_KEY_SANDBOX"
+
+  # Alternatively, you can specify the key directly (NOT RECOMMENDED for production)
+  # apiKey: "gsk_sandbox_your_actual_key_here"
+
+  # Your partner identifier (provided by Gappy)
+  partnerId: "partner_demo_123"
+
+  # Default search parameters for activity listings
+  defaultArea: "Shibuya"
+  defaultLimit: 10
+
+  # Request timeout in milliseconds
+  timeout: 30000
+
+  # Retry configuration for failed requests
+  retry:
+    # Maximum number of retry attempts
+    maxAttempts: 3
+
+    # Initial backoff delay in milliseconds
+    backoffMs: 1000
+
+    # Backoff multiplier for exponential backoff
+    # Delays will be: 1s, 2s, 4s with multiplier of 2
+    backoffMultiplier: 2
+
+    # HTTP status codes that should trigger a retry
+    retryableStatusCodes:
+      - 429  # Too Many Requests
+      - 500  # Internal Server Error
+      - 502  # Bad Gateway
+      - 503  # Service Unavailable
+      - 504  # Gateway Timeout
+
+# ============================================
+# Webhook Configuration (optional)
+# ============================================
+webhooks:
+  # Enable or disable webhook processing
+  enabled: true
+
+  # Webhook endpoint path (relative to your server)
+  endpoint: "/webhooks/gappy"
+
+  # Webhook secret for signature verification
+  # RECOMMENDED: Use environment variable
+  secret: "${GAPPY_WEBHOOK_SECRET}"
+
+  # Timeout for processing webhook events (milliseconds)
+  processingTimeout: 5000
+
+  # Event types to process (empty array = process all events)
+  eventTypes:
+    - "booking.created"
+    - "booking.confirmed"
+    - "booking.cancelled"
+    - "booking.updated"
+    - "booking.completed"
+    - "booking.expired"
+
+# ============================================
+# Caching Configuration
+# ============================================
+cache:
+  # Enable caching for API responses
+  enabled: true
+
+  # Cache TTL (time-to-live) in seconds
+  ttl: 300  # 5 minutes
+
+  # Cache keys and their specific TTL overrides
+  ttlOverrides:
+    activities: 300      # 5 minutes
+    singleActivity: 600  # 10 minutes
+
+  # Cache backend: memory, redis
+  backend: "memory"
+
+  # Redis configuration (if using redis backend)
+  redis:
+    host: "localhost"
+    port: 6379
+    db: 0
+    password: ""
+    keyPrefix: "gappy:"
+
+# ============================================
+# Logging Configuration
+# ============================================
+logging:
+  # Log level: debug, info, warn, error
+  level: "debug"
+
+  # Log format: json, text
+  format: "json"
+
+  # Include request/response headers in logs (may expose sensitive data)
+  includeHeaders: true
+
+  # Include request/response bodies in logs (may expose PII)
+  includeBodies: false
+
+  # Mask sensitive fields in logs
+  maskFields:
+    - "apiKey"
+    - "guestEmail"
+    - "guestPhone"
+
+  # Log file paths (empty = stdout only)
+  files:
+    error: "logs/error.log"
+    combined: "logs/combined.log"
+
+# ============================================
+# Rate Limiting
+# ============================================
+rateLimit:
+  # Enable client-side rate limiting
+  enabled: true
+
+  # Maximum requests per window
+  maxRequests: 50
+
+  # Time window in milliseconds
+  windowMs: 60000  # 1 minute
+
+  # Behavior when limit exceeded: queue, reject, retry
+  onLimitExceeded: "queue"
+
+# ============================================
+# Feature Flags
+# ============================================
+features:
+  # Enable activity caching
+  enableCaching: true
+
+  # Enable webhook processing
+  enableWebhooks: false
+
+  # Enable request retry logic
+  enableRetry: true
+
+  # Enable circuit breaker pattern
+  enableCircuitBreaker: true
+
+  # Circuit breaker settings
+  circuitBreaker:
+    failureThreshold: 5
+    resetTimeout: 60000  # 1 minute
+
+# ============================================
+# Monitoring and Metrics
+# ============================================
+monitoring:
+  # Enable metrics collection
+  enabled: false
+
+  # Metrics backend: prometheus, datadog, cloudwatch
+  backend: "prometheus"
+
+  # Metrics port (for Prometheus scraping)
+  metricsPort: 9090
+
+  # Custom metrics
+  customMetrics:
+    - name: "gappy_api_calls_total"
+      type: "counter"
+      help: "Total number of Gappy API calls"
+      labels: ["endpoint", "status"]
+
+    - name: "gappy_api_duration_seconds"
+      type: "histogram"
+      help: "Duration of Gappy API calls in seconds"
+      labels: ["endpoint"]
+
+# ============================================
+# Error Handling
+# ============================================
+errorHandling:
+  # Capture errors with external service (e.g., Sentry)
+  errorTracking:
+    enabled: false
+    dsn: "${SENTRY_DSN}"
+    environment: "sandbox"
+
+  # Default error messages (for user-facing errors)
+  defaultMessages:
+    networkError: "Unable to connect to Gappy. Please try again."
+    authError: "Authentication failed. Please contact support."
+    validationError: "Invalid request. Please check your input."
+    unknownError: "An unexpected error occurred. Please try again."
+
+# ============================================
+# Development Settings
+# ============================================
+development:
+  # Use mock data instead of real API calls
+  useMockData: false
+
+  # Mock data directory
+  mockDataPath: "test/mocks"
+
+  # Delay for mock responses (milliseconds)
+  mockDelay: 100
+
+# ============================================
+# Instructions
+# ============================================
+# 1. Copy this file to gappy.config.yaml in your project root
+# 2. Update values to match your environment
+# 3. Use environment variables for sensitive data (API keys, secrets)
+# 4. Add gappy.config.yaml to .gitignore if it contains sensitive data

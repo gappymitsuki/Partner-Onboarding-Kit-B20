@@ -1,0 +1,260 @@
+### Gappy API - Booking Endpoints
+### Use with VS Code REST Client extension
+### Instructions:
+### 1. Install "REST Client" extension in VS Code
+### 2. Replace variables below with your actual values
+### 3. Click "Send Request" above any ### line
+
+# ============================================
+# Variables
+# ============================================
+@baseUrl = https://sandbox-api.gappy.example.com
+@apiKey = gsk_sandbox_your_actual_key_here
+@bookingId = bk_sb_abc123
+
+# ============================================
+# Create Booking - Minimal Fields
+# ============================================
+### Create a booking with only required fields
+POST {{baseUrl}}/v1/bookings
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "activityId": "act_sb_123456",
+  "guestName": "Jane Doe",
+  "guestEmail": "jane.doe@example.com",
+  "partySize": 2,
+  "startTime": "2026-03-15T10:00:00+09:00"
+}
+
+###
+
+# ============================================
+# Create Booking - All Fields
+# ============================================
+### Create a booking with all available fields
+POST {{baseUrl}}/v1/bookings
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "activityId": "act_sb_123456",
+  "guestName": "Jane Doe",
+  "guestEmail": "jane.doe@example.com",
+  "guestPhone": "+81-90-1234-5678",
+  "partySize": 2,
+  "startTime": "2026-03-15T10:00:00+09:00",
+  "language": "en",
+  "notes": "We have two large suitcases. Is storage available?",
+  "specialRequirements": [
+    "wheelchair_accessible"
+  ],
+  "referenceId": "partner-booking-12345"
+}
+
+###
+
+# ============================================
+# Create Booking - With Special Requirements
+# ============================================
+### Create a booking with multiple special requirements
+POST {{baseUrl}}/v1/bookings
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "activityId": "act_sb_123456",
+  "guestName": "John Smith",
+  "guestEmail": "john.smith@example.com",
+  "guestPhone": "+81-80-9876-5432",
+  "partySize": 3,
+  "startTime": "2026-03-20T14:00:00+09:00",
+  "language": "en",
+  "notes": "Celebrating birthday. Any special arrangements possible?",
+  "specialRequirements": [
+    "vegetarian_options",
+    "child_friendly",
+    "english_speaking_guide"
+  ],
+  "referenceId": "birthday-booking-001"
+}
+
+###
+
+# ============================================
+# Create Booking - Japanese Guest
+# ============================================
+### Create a booking for a Japanese-speaking guest
+POST {{baseUrl}}/v1/bookings
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "activityId": "act_sb_123456",
+  "guestName": "田中太郎",
+  "guestEmail": "tanaka@example.com",
+  "guestPhone": "+81-90-1111-2222",
+  "partySize": 1,
+  "startTime": "2026-04-01T09:00:00+09:00",
+  "language": "ja",
+  "notes": "午前中の参加を希望します。"
+}
+
+###
+
+# ============================================
+# Create Booking - Large Group
+# ============================================
+### Create a booking for a larger group
+POST {{baseUrl}}/v1/bookings
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "activityId": "act_sb_123456",
+  "guestName": "Sarah Johnson",
+  "guestEmail": "sarah.johnson@company.com",
+  "guestPhone": "+81-70-3333-4444",
+  "partySize": 8,
+  "startTime": "2026-05-10T11:00:00+09:00",
+  "language": "en",
+  "notes": "Corporate team building event. Need group discount if available.",
+  "specialRequirements": [
+    "group_activity"
+  ],
+  "referenceId": "corp-event-2026-05"
+}
+
+###
+
+# ============================================
+# Get Booking Details
+# ============================================
+### Fetch details for a specific booking
+### Replace {{bookingId}} with an actual booking ID
+GET {{baseUrl}}/v1/bookings/{{bookingId}}
+Authorization: Bearer {{apiKey}}
+Accept: application/json
+
+###
+
+# ============================================
+# List All Bookings
+# ============================================
+### Fetch all bookings for your account
+GET {{baseUrl}}/v1/bookings?limit=20
+Authorization: Bearer {{apiKey}}
+Accept: application/json
+
+###
+
+# ============================================
+# List Bookings - By Status
+# ============================================
+### Fetch bookings with specific status
+GET {{baseUrl}}/v1/bookings?status=confirmed&limit=20
+Authorization: Bearer {{apiKey}}
+Accept: application/json
+
+###
+
+# ============================================
+# Update Booking
+# ============================================
+### Update booking details (if supported)
+PATCH {{baseUrl}}/v1/bookings/{{bookingId}}
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "partySize": 3,
+  "notes": "Updated party size from 2 to 3 people."
+}
+
+###
+
+# ============================================
+# Cancel Booking
+# ============================================
+### Cancel a specific booking
+POST {{baseUrl}}/v1/bookings/{{bookingId}}/cancel
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+Accept: application/json
+
+{
+  "reason": "Customer requested cancellation due to schedule change"
+}
+
+###
+
+# ============================================
+# Confirm Booking (if manual confirmation required)
+# ============================================
+### Manually confirm a pending booking (if applicable)
+POST {{baseUrl}}/v1/bookings/{{bookingId}}/confirm
+Authorization: Bearer {{apiKey}}
+Content-Type: application/json
+Accept: application/json
+
+{}
+
+###
+
+# ============================================
+# Notes
+# ============================================
+
+# Required fields:
+# - activityId: string (activity identifier)
+# - guestName: string (full name)
+# - guestEmail: string (valid email)
+# - partySize: integer (minimum 1)
+# - startTime: string (ISO 8601 with timezone)
+
+# Optional fields:
+# - guestPhone: string (international format recommended)
+# - language: string (en, ja, zh, ko, etc.)
+# - notes: string (max 500 characters)
+# - specialRequirements: array of strings
+# - referenceId: string (your internal reference)
+
+# Special Requirements Options:
+# - wheelchair_accessible
+# - vegetarian_options
+# - vegan_options
+# - halal_options
+# - child_friendly
+# - english_speaking_guide
+# - japanese_speaking_guide
+# - pet_friendly
+# - indoor_activity
+# - outdoor_activity
+# - group_activity
+
+# Booking Status Values:
+# - pending: Awaiting confirmation
+# - confirmed: Booking confirmed
+# - cancelled: Booking cancelled
+# - completed: Activity completed
+# - expired: Booking expired without confirmation
+
+# Time Format (ISO 8601 with timezone):
+# Use Japan Standard Time (JST = UTC+09:00)
+# Format: YYYY-MM-DDTHH:MM:SS+09:00
+# Example: 2026-03-15T10:00:00+09:00
+
+# Common Languages:
+# - en: English
+# - ja: Japanese
+# - zh: Chinese
+# - ko: Korean
+# - es: Spanish
+# - fr: French
